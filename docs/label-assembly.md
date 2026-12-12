@@ -41,8 +41,8 @@ claim the same word (as happens constantly with *STREET*), both groups are dropp
 ## How the join works
 
 Every word carries its own typography, and that is enough to say where its continuation must be. From a
-word's minimum-area rectangle come three things: a **direction**, a **cap height**, and a **character
-pitch** (its length divided by its characters). A second word continues the first when it lies *ahead*
+word's geometry come three things: a **direction** (read from the centre-line at each end of the word), a
+**cap height**, and a **character pitch** (its length divided by its characters). A second word continues the first when it lies *ahead*
 along that direction, within a few of *its own* pitches, off the baseline by only a fraction of the cap
 height, and set at the same size and angle.
 
@@ -57,49 +57,62 @@ happen to sit one above the other.
 
 ## A structural finding: a label is a sequence, not a clique
 
-The join decision is made by a classifier trained on the GB1900-derived pairs, using only geometry
-expressed in units the typography itself supplies. It is accurate: **held-out pairwise AUC 0.957**, with
-whole 12-km blocks held out so that a region the model has seen cannot flatter it.
+The join decision is made by a random forest trained on the GB1900-derived pairs, using geometry expressed in
+units the typography itself supplies. It is also trained on **hard negatives**: once every word of a
+transcription is accounted for, any other word beside the group is known not to belong to it, including words
+no volunteer ever pinned. It is accurate, with a **held-out pairwise AUC of 0.975**, whole 12-km blocks being
+held out so that a region the model has seen cannot flatter it.
 
-Feeding those pairwise decisions into a naive connected-components grouping was **catastrophic**. At 93%
-pairwise precision — roughly one candidate pair in fourteen wrong — transitive closure welds neighbouring
-labels together, and then welds the welds. On one evaluation it produced 31 components swallowing 9,819 of
-16,243 words, the largest a single "label" 1,548 words long, and end-to-end accuracy collapsed to *below*
-that of simple hand-set rules.
+Feeding pairwise decisions into a naive connected-components grouping was **catastrophic**. In an early test,
+at 93% pairwise precision (roughly one candidate pair in fourteen wrong), transitive closure welded
+neighbouring labels together, and then welded the welds: 31 components swallowed 9,819 of 16,243 words, the
+largest a single "label" 1,548 words long, and end-to-end accuracy collapsed to *below* that of simple
+hand-set rules.
 
 The fix is structural rather than a matter of thresholds. **Reading along its own direction, a word has at
 most one predecessor and at most one successor.** Constraining the grouping to that shape means a false pair
 must out-score every true rival on both sides to do any damage, and it can never fan out into a blob.
 
 A related caution: the hand-set rules had appeared robust against this failure, but only because their
-recall was low enough to leave the graph too sparse to percolate. Their apparent stability was a
-side-effect of missing half the true joins.
+recall was low enough to leave the graph too sparse to percolate.
+
+## Direction is what matters most
+
+Some words on these maps curve: for about one in eight, the axis of its bounding rectangle is wrong by more
+than 12°. The direction that matters is the one at the **end** of a word, where the next word continues, and
+the spotter's own centre-line gives it. Removing that end tangent drops the learned
+join from 0.578 to **0.473, below the hand-set rules**. It is the largest single effect we have measured, and
+it indicates that the model's advantage comes from better information about direction.
 
 ## Results
 
-Measured on **5,037 GB1900 labels** in regions the model was never trained on, counting a success only when
-the assembled label reproduces the transcription **exactly**:
+Trained on 398,381 word pairs from 1,781 blocks, and measured on **62,745 GB1900 labels** in 534 blocks the
+model never saw, counting a success only when the assembled label reproduces the transcription **exactly**:
 
-| method | exact reproduction |
-|---|---|
-| nearest single word alone | 0.219 |
-| hand-set geometric rules | 0.381 |
-| learned join + sequence constraint | **0.425** |
+| method | exact | contains every word | right number of words | extra words |
+|---|---|---|---|---|
+| nearest single word alone | 0.286 | | | |
+| hand-set geometric rules | 0.483 | 0.608 | 0.568 | 0.298 |
+| learned join + sequence constraint | **0.578** | 0.694 | 0.682 | 0.267 |
 
-On the 93% of labels whose every word was read without an unknown-character marker — where a mismatch is a
-*grouping* mistake rather than a reading one — the figure is **0.449**. Recognition is therefore not the
-limiting factor: grouping is.
+**Joining too much is now the commonest error**: about a quarter of labels pick up extra words. Recognition
+is not the limiting factor, since even on labels read with no unknown-character marker exact agreement is
+only about 0.48.
 
-Two honest caveats on that number. It is measured against an **unknown ceiling below 1.0**, because some
-GB1900 transcriptions are themselves wrong; quantifying that ceiling needs human adjudication of
-disagreements, which we intend to run and which doubles as a set of crowd-transcription corrections.
-And the training set is filtered to labels the recogniser read exactly as the volunteer did, which biases it
-toward legible, conventional lettering — a bias the held-out score cannot reveal, because the test set is
-filtered the same way.
+An earlier, much smaller evaluation reported 0.425 (against 0.219 for the nearest word and 0.381 for the
+rules) on 5,037 labels. It used different regions, and a spotting pass that was later found to have missed
+much of its imagery, so those figures should not be compared with the ones above.
+
+Two caveats. The score is measured against an **unknown ceiling below 1.0**, because some GB1900
+transcriptions are themselves wrong; quantifying that ceiling needs human adjudication of disagreements,
+which doubles as a set of crowd-transcription corrections. And the training set is filtered to labels the
+recogniser read exactly as the volunteer did, which biases it toward legible, conventional lettering, a bias
+the held-out score cannot reveal because the test set is filtered the same way.
 
 ## Two things that did not work
 
-Reported because negative results are cheap to repeat otherwise.
+Reported because negative results are cheap to repeat otherwise. Both were measured on the earlier,
+smaller evaluation.
 
 **A coarse typeface signal added nothing.** Giving the classifier each word's font classification
 (upright / italic / blackletter, with confidences) changed held-out pairwise AUC by less than a thousandth

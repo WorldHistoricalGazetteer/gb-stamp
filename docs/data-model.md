@@ -110,6 +110,10 @@ because on this series the typeface encodes feature **type** while the size enco
 parish name and a county name can share a face and be separable by height alone. Folding one into the other
 would discard half the signal.
 
+The full-series records so far carry cap height (pixels and metres) and line count: **22,198,443**
+annotations in all. Face and slant are part of the profile but are not yet filled in, because the
+[typeface pass](index.md#4-results-so-far) has not been run across the series.
+
 ## Provenance: `creator` and `generator` do the work
 
 The distinction that matters most for evaluation is between text a **human** supplied and text a **machine**

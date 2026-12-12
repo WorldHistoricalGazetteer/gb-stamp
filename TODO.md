@@ -31,13 +31,17 @@
 
 ## In progress
 
-- [ ] Fetch the full z17 tile corpus to local block storage (~8.06M tiles) so results stop depending on a
-      third-party CDN's health on the day.
-- [ ] Re-spot all 1,307 regions from the local corpus, so the whole dataset comes from one code version and
-      every detection carries the model's own baseline.
-- [ ] Then measure what proportion of non-numeric labels GB1900 and GB-STAMP each miss. A first attempt was
-      contaminated by regions processed while the tile service was failing; those regions look identical to
-      empty countryside in the output.
+- [ ] Attach face and slant to the full series. Per-word crops work but are costly; reading from map mosaics
+      is cheap but fails for blackletter. Cost and test the hybrid (mosaic everywhere, per-word for
+      antiquity candidates).
+- [ ] Then the two co-occurrence analyses: word against face, and class of name against face and size.
+
+## Done
+
+- [x] Fetch the full z17 tile corpus to local block storage.
+- [x] Spot all 35,514 regions from the local corpus (16,766,274 detections).
+- [x] Retrain and re-evaluate the word join nationally (0.578 exact).
+- [x] Measure what proportion of non-numeric labels GB1900 and GB-STAMP each miss.
 
 ## Known open
 
@@ -46,3 +50,5 @@
       test set is filtered the same way. Unusual faces — blackletter, ornate, outline — are likely
       under-represented, and those are where the typographic reading is meant to earn its place.
 - [ ] Six of the fifteen inventory faces still carry no verified reference labels.
+- [ ] Reduce over-joining, now the commonest error in word assembly (26.7% of labels carry extra words).
+- [ ] Test whether whole-word matching lets a label's wording leak into its face reading.

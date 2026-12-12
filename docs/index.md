@@ -9,7 +9,7 @@ description: Recovering feature types for the GB1900 gazetteer from Ordnance Sur
 
 **GB-STAMP — *Semantic Typing of Antiquarian Map Placenames*** — gives the [GB1900](https://www.visionofbritain.org.uk/gb1900) gazetteer a sense of **what** each place is, not just its name and location, by reading the Ordnance Survey's own map **typography**. (The name is also a small pun: the Ordnance Survey *stamped* a distinct lettering style onto every kind of feature when it engraved its plates; GB-STAMP reads that stamp back.)
 
-*A methodology note. Results are pending; this page describes the source, its limitations, and our approach. Accuracy, coverage, and an honest account of the limits will be added as the work is validated.*
+*A methodology note, reporting work in progress (last updated December 2026). Finding and joining the words has been run and measured across the whole map series. Reading the typeface has been tested on samples but not yet applied to the whole series.*
 
 ---
 
@@ -54,46 +54,47 @@ GB1900 volunteers transcribed the *words* but, understandably, not the *style* t
 
 ### How it works, step by step
 
-1. **Find the words on the map.** We locate the text on the scanned map image and delineate it cleanly with
-   **[MapReader](https://github.com/maps-as-data/MapReader)**, a text-spotting toolkit for historical maps.
-   This gives a tidy picture of each word in its original font — not just the transcribed text.
+1. **Find the words on the map.** We locate and read the text on the scanned map images with the
+   MapTextPipeline spotter (ViTAEv2-S, `rumsey-finetune` weights), run through
+   **[MapReader](https://github.com/maps-as-data/MapReader)**.
 2. **Join the words into labels.** A spotter finds *words*; a gazetteer needs *labels*, and many OS labels
-   run to several words or several lines. Each word's own typography — its direction, cap height and
-   character pitch — says where its continuation must be, and a label set on more than one line is
-   recognised by its lines sharing a size, a direction and a common perpendicular centre. GB1900 is an
-   unusually good test set for this step, because a volunteer's transcription names every word of a label,
-   so the join can be scored without any new annotation.
+   run to several words or several lines. A classifier trained on GB1900 itself decides which words belong
+   together, using each word's direction, cap height and character pitch.
    **[→ How the join works, and what it achieves](label-assembly.md)**
-3. **Read the lettering face.** Every label is compared against a set of verified real-map reference
-   examples for each OS writing face, letter against like letter, so what a label *says* never leaks into
-   what face it is judged to be. Whole-word slant — measured by searching for the shear that best squares up
-   the word, not by the lean of its ink — is fused in as an independent signal.
-4. **Best three guesses, then arbitrate against the corpus.** Some OS faces are genuinely alike, and a few
-   categories were engraved in an *identical* face, so each label gets a ranked **top-three** reading with
-   confidences rather than a single verdict — carried alongside its measured **cap height**, because on this
-   series the typeface encodes feature *type* while the size encodes *importance*, and a parish name and a
-   county name can share a face yet differ in height.
-   Those readings are then re-weighted by evidence the letterforms alone cannot see, drawn from the corpus
-   itself: which **words** habitually occur in which face (*Camp*, *Castle*, *Cross* and *Stone* mean an
-   antiquity in the antiquity hand but a modern feature in roman), and which **classes of name** — parishes,
-   districts, settlements, hills, railways, counties — occur in which face *at which size*.
-5. **Map to a shared vocabulary.** The recovered types are aligned to the Getty **Art & Architecture
+3. **Describe the lettering of each word.** The spotter's own network, frozen, doubles as a typeface
+   descriptor. A word is cropped, straightened, padded to a greyscale square, and passed through the
+   network's backbone; its last three stages are averaged into a vector of 896 numbers.
+4. **Compare it with verified examples.** The vector is matched against words whose face a person has
+   confirmed, and the nearest matches vote, weighted so that common faces do not simply outvote rare ones.
+   The comparison is of **whole words**. We first tried matching letter against like letter, so that what a
+   label *says* could not leak into the judgement of its face, but it performed worse. That leakage is
+   therefore a risk we have to test for, not one the method rules out.
+5. **Measure slant separately.** Averaging across the word tends to lose its lean, which is what separates
+   italic from upright, so slant is measured directly from the strokes.
+6. **Best three guesses, then arbitrate against the corpus** *(planned)*. Some OS faces are genuinely alike,
+   and a few categories were engraved in an *identical* face, so each label is to get a ranked **top-three**
+   reading with confidences, alongside its measured **cap height**: on this series the typeface encodes
+   feature *type* while the size encodes *importance*. Those readings will be re-weighted by which **words**
+   habitually occur in which face, and which **classes of name** (parishes, districts, settlements, hills,
+   railways, counties) occur in which face *at which size*.
+7. **Map to a shared vocabulary.** The recovered types are aligned to the Getty **Art & Architecture
    Thesaurus**, so the enriched gazetteer can be searched, filtered and linked to other datasets.
 
 ### What is honest to say at this stage
 
-This is a research method, and we report it *before* the final numbers so the approach can be scrutinised.
-The letterform signal is strongest for the visually distinctive faces — the ornate administrative capitals,
-the blackletter antiquity hands, the numerals — and weakest for the plain serif faces used for ordinary
-names, which even a careful eye finds marginal at this map scale. Where two OS categories were engraved in
-the *same* face they are inseparable by design; rather than pretend to split them, we identify such pairs
-and merge them under human review. The best-three output, with the text and civic re-weighting, exists
-precisely so that hard or shared faces degrade gracefully instead of producing false certainty.
+This is a research method, and we report it while it is incomplete so the approach can be scrutinised.
+The letterform signal is strongest for visually distinctive faces and weakest between the plain upright and
+italic serif faces used for ordinary names, which even a careful eye finds marginal at this map scale. Where
+two OS categories were engraved in the *same* face they are inseparable by design; rather than pretend to
+split them, we merge them under human review.
 
-The method is **specific to this map series**, by choice. Earlier drafts aimed at something
-series-independent; we have instead leaned on what the Ordnance Survey's own conventions guarantee — a fixed
-face inventory, letter-spacing reserved for administrative lettering, numerals set apart from place names —
-because accuracy on these maps matters more to the resulting gazetteer than generality across others.
+The letter-spaced administrative capitals (county, district and parish names set wide across the map) are
+**out of scope**. No method we tried found them reliably, and the units they name are already held as dated
+boundary polygons in other gazetteers.
+
+The method is **specific to this map series**, by choice. We lean on what the Ordnance Survey's own
+conventions guarantee, because accuracy on these maps matters more to the resulting gazetteer than
+generality across others.
 
 ---
 
@@ -101,76 +102,89 @@ because accuracy on these maps matters more to the resulting gazetteer than gene
 
 *Research in progress. The figures below are measured; where something is not yet measured, it is said so.*
 
-### Joining words into labels — measured
+### The whole series has been read for words
 
-The largest piece of validated work to date is the step that turns a text spotter's **words** into whole
-**labels**. Scored on 5,037 GB1900 labels in map regions the method was never trained on, counting a success
-only when the assembled label reproduces the volunteer's transcription **exactly**:
+All 35,514 map regions have been processed, giving **16,766,274 word detections**, which join into
+**8,828,743 labels**. These carry cap height (in pixels and in metres on the ground) and line count, but not
+yet typeface or slant. About a quarter of detections are numbers, which GB1900 never transcribed. This
+full-series output is not yet part of the downloadable release or the map.
+
+### Joining words into labels
+
+Scored on 62,745 GB1900 labels in map regions the method was never trained on, counting a success only when
+the assembled label reproduces the volunteer's transcription **exactly**:
 
 | method | exact reproduction |
 |---|---|
-| nearest single word alone | 0.219 |
-| hand-set geometric rules | 0.381 |
-| learned join + sequence constraint | **0.425** |
+| nearest single word alone | 0.286 |
+| hand-set geometric rules | 0.483 |
+| learned join + sequence constraint | **0.578** |
 
-Recognition is not the limiting factor — on the 93% of labels read without a single unknown character, where
-a mismatch must be a *grouping* error, the figure is 0.449. The join decision itself is accurate (held-out
-pairwise AUC 0.957); the difficulty is in assembling accurate pairwise decisions into whole labels without
-letting errors compound.
-
-**[→ Full account, including two approaches that did not work](label-assembly.md)** ·
+**[→ Full account, including what did not work](label-assembly.md)** ·
 **[→ How the records are shaped](data-model.md)**
 
-### Reading the lettering — in progress
+### What GB-STAMP and GB1900 each miss
 
-The Characteristic Sheets describe **44 writing categories**, but many of them are engraved in the *same*
-face — the sheets distinguish them by name, not always by letterform. Collapsing the identical ones under
-human review gives a working inventory of **15 distinguishable faces**, of which **9 currently carry
-verified real-map reference labels** (951 in total). The remaining six are rare enough that we have not yet
-found confirmed examples, and we would rather report an empty class than a guessed one.
+Compared over 299 sheets sampled across the range of label density, leaving out numbers. A detection and a
+GB1900 pin are matched if they fall within a given radius. Figures are medians per sheet.
 
-Two of those merges are worth stating plainly, because they are limits of the source rather than of the
-method. Prehistoric/Saxon and Norman antiquities are both blackletter, but the cut varies so much between
-instances that a human reviewer could not reliably separate them — a distinction nobody can make by eye is
-not one to ask a matcher for. And the heavier italic used for *Chapelries and Other Churches* differs from
-the lighter italic of fifteen other categories only in the terminals of a lowercase **s**, which is finer
-than a size-normalised glyph can carry. Both are recorded as single faces rather than split on faith.
+| matching radius | GB1900 labels GB-STAMP did not detect | detected words GB1900 has no pin for |
+|---|---|---|
+| 24 px | 0.616 | 0.500 |
+| 48 px | **0.281** | **0.349** |
+| 96 px | 0.053 | 0.210 |
 
-**Whole-word slant is a real and independent signal**, and how it is measured matters: searching for the
-shear that best squares up a word separates upright from italic well, whereas the more obvious measure —
-the lean of the ink itself — scores barely above chance, because it mostly reports where a word's ascenders
-happen to fall. Fusing slant with the letterform comparison improves balanced accuracy materially, and the
-combined reading agrees with human judgement on 0.886 of a held-out sample of 300.
+Pooled over all sheets at 48 px, the two rates are 0.287 (of 52,303 pinned labels) and 0.357 (of 149,574
+detections). **The radius does much of the work**, because a GB1900 pin sits at the start of a label and
+often just off the ink, so no single figure should be quoted without it. Neither column is an error rate,
+since neither source is ground truth. What the comparison shows is that each finds a substantial amount the
+other does not, so **the combination of the two is the useful product**.
 
-**Adding more reference examples to the faces we already know well buys almost nothing** — a further 274
-moved balanced accuracy by 0.010, where the slant signal moved it by 0.063. The constraint is the *breadth*
-of faces covered, not the depth of any one.
+### Reading the lettering: tested on samples
 
-### Text-based typing — national in scope
+The Characteristic Sheets describe **44 writing categories**, but many are engraved in the *same* face.
+Collapsing identical ones under human review gives an inventory of **15 faces**. Verified real-map examples
+exist for 9 of them (951 in total, very unevenly spread: 493 are one italic serif, and 20 are blackletter).
+We currently treat only 6 faces as reachable by this method.
+
+| test | result |
+|---|---|
+| face of a word, leave-one-out over 307 labelled words in 7 classes | 0.674 |
+| balanced across faces (rare faces weighted equally), without and with slant | 0.514 → 0.577 |
+| agreement with human judgement on a held-out sample of 300, with slant | 0.886 |
+
+These come from different test sets and should not be compared with each other. The overall agreement is
+high largely because the common faces are the easier ones; the balanced figure shows how much weaker the
+rare ones are.
+
+**Slant is a real and independent signal**, and how it is measured matters: searching for the shear that
+best squares up a word separates upright from italic well, whereas the lean of the ink itself scores barely
+above chance. **Adding more examples of faces already well covered buys almost nothing**: a further 274 moved
+balanced accuracy by 0.010, where slant moved it by 0.063.
+
+**What is holding back the full series is cost.** One forward pass per word works, including for
+blackletter, but is estimated at about 1,100 GPU-hours even at label level. Reading many words from one pass
+over a large map mosaic costs about 39 GPU-hours, but the result then reflects the surrounding terrain as
+much as the letters: it separates italic from upright, and is unusable for blackletter. The likely
+compromise, not yet tested, is the cheap pass everywhere and the per-word pass only where an antiquity is
+suspected.
+
+### Text-based typing: national in scope
 
 Independently of the typographic reading, the current edition assigns a feature type to **871,359 of the
 2,666,341 labels (32.7%)**, across **15 Getty-AAT-aligned classes**, derived from the OS-grounded lexicon and
-the OS single-letter abbreviation conventions (a standalone italic *W* = *well*, ~191k labels). Because that
-typing rests on the text, it is already national in scope. The remaining ~67% are as yet untyped and are
-shown in grey on the map.
+the OS single-letter abbreviation conventions (a standalone italic *W* = *well*, ~191k labels). The remaining
+~67% are as yet untyped and are shown in grey on the map.
 
 **Where the font signal earns its place** is in disambiguating text that the words alone cannot settle.
 "Camp", "Castle", "Cross" and "Stone" mean an *antiquity* in the antiquity hand but a modern feature in roman
-or italic, so typing is **font-conditioned** for exactly the cases a lexicon gets wrong.
-
-Two corpus-wide analyses will supply that conditioning once the typographic reading covers the series: which
-**words** habitually occur in which face, and which **classes of name** — parishes, districts, settlements,
-hills, railways, counties — occur in which face *at which cap height*. Size is the OS's second axis, not
-decoration: a class that shares a face with another may still be separable by height.
+or italic, so typing is to be **font-conditioned** for exactly the cases a lexicon gets wrong.
 
 ### Not yet measured
 
-The headline question — **what proportion of labels GB1900 and GB-STAMP each miss** — is deliberately not
-quoted here yet. A first attempt was contaminated: some map regions had been processed while the tile service
-was failing, and had recorded almost no text despite the maps being full of it. Those regions look identical
-to genuinely empty countryside in the output, so the measurement was quietly counting an infrastructure
-failure as a detection failure. The regions are being reprocessed, and each now records how much imagery it
-actually saw, so a starved run can never again pass for a quiet one.
+- How often a disagreement between GB-STAMP and GB1900 is the volunteer's error, the spotter's, or an
+  artefact of matching. This needs people to adjudicate a sample.
+- Whether typeface, once attached, improves the feature types.
 
 ## Getting the data
 
@@ -191,7 +205,7 @@ If it works, GB-STAMP adds the one thing GB1900 lacks: a **feature-type layer** 
 ## Acknowledgements
 
 - **GB1900** was created by thousands of volunteers and by the **Great Britain Historical GIS / A Vision of Britain through Time** (**Humphrey Southall**, University of Portsmouth), the **National Library of Scotland**, **Aberystwyth University**, and **People's Collection Wales**. GB-STAMP builds directly on their work.
-- Labels are located and delineated with **[MapReader](https://github.com/maps-as-data/MapReader)** — Wood, R., Hosseini, K., Westerling, K., Smith, A., Beelen, K., Wilson, D.C.S., & McDonough, K. (2024). *MapReader: Open software for the visual analysis of maps.* Journal of Open Source Software, 9(101), 6434. [doi:10.21105/joss.06434](https://doi.org/10.21105/joss.06434). Maintained by [maps-as-data](https://github.com/maps-as-data); developed at Living with Machines / The Alan Turing Institute.
+- Words are located and read with MapTextPipeline through **[MapReader](https://github.com/maps-as-data/MapReader)** — Wood, R., Hosseini, K., Westerling, K., Smith, A., Beelen, K., Wilson, D.C.S., & McDonough, K. (2024). *MapReader: Open software for the visual analysis of maps.* Journal of Open Source Software, 9(101), 6434. [doi:10.21105/joss.06434](https://doi.org/10.21105/joss.06434). Maintained by [maps-as-data](https://github.com/maps-as-data); developed at Living with Machines / The Alan Turing Institute.
 - The **Ordnance Survey Characteristic Sheets** are reproduced from scans by the **[National Library of Scotland](https://maps.nls.uk/view/128076792)** (CC-BY).
 - Feature types use the Getty **Art & Architecture Thesaurus (AAT)**, made available under the [ODC Attribution License](https://www.getty.edu/research/tools/vocabularies/license.html).
 - Computation ran on the **HTC, H2P, and GPU clusters at the University of Pittsburgh Center for Research Computing and Data** (RRID:SCR_022735), supported by NIH award S10OD028483 and NSF award OAC-2117681.
