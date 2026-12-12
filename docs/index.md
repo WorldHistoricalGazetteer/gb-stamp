@@ -186,6 +186,12 @@ or italic, so typing is to be **font-conditioned** for exactly the cases a lexic
   artefact of matching. This needs people to adjudicate a sample.
 - Whether typeface, once attached, improves the feature types.
 
+## Getting the code
+
+The pipeline, its human-verified labels and reference sets are in
+**[`pipeline/`](https://github.com/WorldHistoricalGazetteer/gb-stamp/tree/main/pipeline)**, with instructions
+and a note of which figures on this page it can and cannot reproduce. MIT for code, CC-BY 4.0 for data.
+
 ## Getting the data
 
 The enriched gazetteer is published as a **[GitHub Release](https://github.com/WorldHistoricalGazetteer/gb-stamp/releases)** — the simplest "download directly from GitHub" route. The current preview, **[v0.1.0-alpha](https://github.com/WorldHistoricalGazetteer/gb-stamp/releases/tag/v0.1.0-alpha)**, contains the full **2,666,341-record** edition (gzipped JSONL, ~60 MB). Each record carries the raw text + coordinates (CC0 raw dump), a clean feature type + Getty AAT mapping where assigned, and the recovered lettering style where the sheet has been read.

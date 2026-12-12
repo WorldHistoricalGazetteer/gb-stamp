@@ -1,0 +1,118 @@
+{
+ "faces": {
+  "Upright-Solid-Plain": {
+   "os": "Antiquities (Roman)|Road Names|Railways (Passenger)|Wards|Parliamentary Divisions of Counties",
+   "anchor_glyphs": 1533,
+   "scope": "reachable"
+  },
+  "Upright-Solid-Serif": {
+   "os": "Boroughs (Parliamentary)|Parish Churches, & Villages|County Bridges|Bays and Harbours|Bogs, Moors and Forests|Woods and Copses|Ranges of Hills|Extra Parochial|Cities returning Members",
+   "anchor_glyphs": 168,
+   "scope": "reachable"
+  },
+  "Upright-Solid-Ornate": {
+   "os": "County Boroughs",
+   "anchor_glyphs": 0,
+   "scope": "out-of-reach",
+   "scope_reason": "letter-spaced administrative capitals: MapReader word-spotting does not fire on them (the letter-spacing is why), Hi-SAM boxes them without text, and the connected-component route failed on dense urban sheets. The vob_rd/vob_rc/vob_cty/vob_lgd and kain_par gazetteers already hold these units as DATED POLYGONS, which is better evidence than a recovered point-with-a-name."
+  },
+  "Upright-Outline-Plain": {
+   "os": "Urban Sanitary Districts",
+   "anchor_glyphs": 0,
+   "scope": "out-of-reach",
+   "scope_reason": "letter-spaced administrative capitals: MapReader word-spotting does not fire on them (the letter-spacing is why), Hi-SAM boxes them without text, and the connected-component route failed on dense urban sheets. The vob_rd/vob_rc/vob_cty/vob_lgd and kain_par gazetteers already hold these units as DATED POLYGONS, which is better evidence than a recovered point-with-a-name."
+  },
+  "Upright-Outline-Serif": {
+   "os": "Parishes (Mother or Ancient)|Workhouses",
+   "anchor_glyphs": 0,
+   "scope": "out-of-reach",
+   "scope_reason": "letter-spaced administrative capitals: MapReader word-spotting does not fire on them (the letter-spacing is why), Hi-SAM boxes them without text, and the connected-component route failed on dense urban sheets. The vob_rd/vob_rc/vob_cty/vob_lgd and kain_par gazetteers already hold these units as DATED POLYGONS, which is better evidence than a recovered point-with-a-name."
+  },
+  "Upright-Outline-Ornate": {
+   "os": "County Names",
+   "anchor_glyphs": 0,
+   "scope": "out-of-reach",
+   "scope_reason": "letter-spaced administrative capitals: MapReader word-spotting does not fire on them (the letter-spacing is why), Hi-SAM boxes them without text, and the connected-component route failed on dense urban sheets. The vob_rd/vob_rc/vob_cty/vob_lgd and kain_par gazetteers already hold these units as DATED POLYGONS, which is better evidence than a recovered point-with-a-name."
+  },
+  "Upright-Horizontal-Serif": {
+   "os": "Boroughs (Municipal)|Divisions of Counties (Ridings)",
+   "anchor_glyphs": 0,
+   "scope": "out-of-reach",
+   "scope_reason": "letter-spaced administrative capitals: MapReader word-spotting does not fire on them (the letter-spacing is why), Hi-SAM boxes them without text, and the connected-component route failed on dense urban sheets. The vob_rd/vob_rc/vob_cty/vob_lgd and kain_par gazetteers already hold these units as DATED POLYGONS, which is better evidence than a recovered point-with-a-name."
+  },
+  "Upright-Diagonal-Plain": {
+   "os": "Poor Law Unions",
+   "anchor_glyphs": 0,
+   "scope": "out-of-reach",
+   "scope_reason": "letter-spaced administrative capitals: MapReader word-spotting does not fire on them (the letter-spacing is why), Hi-SAM boxes them without text, and the connected-component route failed on dense urban sheets. The vob_rd/vob_rc/vob_cty/vob_lgd and kain_par gazetteers already hold these units as DATED POLYGONS, which is better evidence than a recovered point-with-a-name."
+  },
+  "Upright-Diagonal-Serif": {
+   "os": "Hundreds|Cities not returning Members",
+   "anchor_glyphs": 0,
+   "scope": "out-of-reach",
+   "scope_reason": "letter-spaced administrative capitals: MapReader word-spotting does not fire on them (the letter-spacing is why), Hi-SAM boxes them without text, and the connected-component route failed on dense urban sheets. The vob_rd/vob_rc/vob_cty/vob_lgd and kain_par gazetteers already hold these units as DATED POLYGONS, which is better evidence than a recovered point-with-a-name."
+  },
+  "Italic-Solid-Plain": {
+   "os": "Railways (Mineral)",
+   "anchor_glyphs": 17,
+   "scope": "reachable"
+  },
+  "Italic-Solid-Serif": {
+   "os": "Civil Parishes or Townships|Towns, generally|Chapelries. Other Churches|Parks and Demesnes|Navigable Rivers and Canals|Turnpike Trusts|Market Towns|Other Villages|Gentlemens Seats|Manufactories. Mines. Farms. Locks.|Trust Bridges and Others|Isolated Houses|Small Rivers & Brooks|Hills (single features)|Antiquities (post-Norman)",
+   "note": "Two weights exist: 'Chapelries. Other Churches' is the heavier cut, the rest the lighter. They are told apart only by the terminals on lowercase s (sharp serif vs blob), which is below what a size-normalised glyph carries. Merged; if the distinction is ever needed, take it as a post-processing step on the spot's cap-height in map pixels, which normalisation discards.",
+   "anchor_glyphs": 1522,
+   "scope": "reachable"
+  },
+  "Italic-Outline-Serif": {
+   "os": "Subdivisions of Townships|Town Districts",
+   "anchor_glyphs": 6,
+   "scope": "reachable"
+  },
+  "Italic-Horizontal-Serif": {
+   "os": "Divisions of Townships|Other Towns",
+   "anchor_glyphs": 0,
+   "scope": "out-of-reach",
+   "scope_reason": "letter-spaced administrative capitals: MapReader word-spotting does not fire on them (the letter-spacing is why), Hi-SAM boxes them without text, and the connected-component route failed on dense urban sheets. The vob_rd/vob_rc/vob_cty/vob_lgd and kain_par gazetteers already hold these units as DATED POLYGONS, which is better evidence than a recovered point-with-a-name."
+  },
+  "Italic-Diagonal-Serif": {
+   "os": "Liberties",
+   "anchor_glyphs": 0,
+   "scope": "out-of-reach",
+   "scope_reason": "letter-spaced administrative capitals: MapReader word-spotting does not fire on them (the letter-spacing is why), Hi-SAM boxes them without text, and the connected-component route failed on dense urban sheets. The vob_rd/vob_rc/vob_cty/vob_lgd and kain_par gazetteers already hold these units as DATED POLYGONS, which is better evidence than a recovered point-with-a-name."
+  },
+  "Blackletter": {
+   "os": "Antiquities (Pre-historic or Saxon)|Antiquities (Norman)",
+   "note": "Prehistoric/Saxon and Norman antiquities are drawn in blackletter, but the cut varies so much between instances that a human cannot reliably separate the two — tried and abandoned on the anchor review. Kept as ONE face: a distinction nobody can make by eye is not one to ask a matcher for, and splitting it would only manufacture disagreement between annotators.",
+   "anchor_glyphs": 64,
+   "scope": "reachable"
+  }
+ },
+ "_axes": {
+  "style": [
+   "Upright",
+   "Italic",
+   "Blackletter"
+  ],
+  "fill": [
+   "Solid",
+   "Outline",
+   "Horizontal",
+   "Diagonal"
+  ],
+  "decor": [
+   "Plain",
+   "Serif",
+   "Ornate"
+  ],
+  "weight": [
+   "(merged — see Italic-Solid-Serif note)"
+  ]
+ },
+ "_comment": "Face inventory keyed by signature, not by OS Characteristic-Sheet category: one typeface commonly serves several CS categories at different sizes, so `os` lists them pipe-delimited. Only faces with at least one designation are kept — a permutation nobody has ever drawn is not a face. Blackletter is a letterform family rather than a slant, so it does not decompose into the fill/decor axes and its two faces are named for their OS categories.",
+ "aliases": {
+  "Italic-Solid-Serif-Light": "Italic-Solid-Serif",
+  "Blackletter-PHS": "Blackletter",
+  "Blackletter-N": "Blackletter"
+ },
+ "scope_note": "The 15-face inventory is the OS Characteristic Sheet ideal. The instrument reaches 6 of them; the other 9 are declared out-of-reach, NOT unknown — we have not looked and failed to tell, the spotter structurally cannot produce a crop. Six of the categories behind them are pre-1879 engravings and 95.6% of GB1900 sheets are published 1897 or later, so they are near-absent from this imagery regardless."
+}

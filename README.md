@@ -12,6 +12,7 @@ The Ordnance Survey, however, encoded feature type in its **typography** — ita
 
 ## Read more
 
+- **[Code](pipeline/)** — the pipeline, its labelled data, how to run it, and which published figures it reproduces.
 - **[Methodology](https://worldhistoricalgazetteer.github.io/gb-stamp/)** — the source, the limitations of plain GB1900 and its abridgement, and how the method works (plain-terms + academic).
 - **[Joining words into labels](https://worldhistoricalgazetteer.github.io/gb-stamp/label-assembly)** — a text spotter finds words, a gazetteer needs labels. How GB1900's 2.67M transcriptions let us both train and honestly score that join, and two approaches that turned out not to work.
 - **[Data model](https://worldhistoricalgazetteer.github.io/gb-stamp/data-model)** — records as a **profile of W3C Web Annotation on IIIF canvases**, not a new schema; why `creator` versus `generator` decides what may be scored against GB1900.

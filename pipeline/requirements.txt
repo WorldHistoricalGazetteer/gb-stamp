@@ -1,0 +1,11 @@
+# Enough for the stages that need no GPU: word joining, annotations, comparison with GB1900, typing and the
+# reference-set accuracy checks. Spotting and descriptors also need requirements-mapreader.lock.
+numpy
+opencv-python-headless
+scikit-learn
+scipy
+joblib
+shapely
+pillow
+pandas
+certifi
